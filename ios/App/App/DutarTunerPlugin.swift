@@ -16,7 +16,8 @@ public class DutarTunerPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "setAnalysisMuted", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openMicrophoneSettings", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setNoteDetailOrientation", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "setAppearance", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "setAppearance", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setKeepScreenOn", returnType: CAPPluginReturnPromise)
     ]
 
     private let audioEngine = AVAudioEngine()
@@ -110,6 +111,15 @@ public class DutarTunerPlugin: CAPPlugin, CAPBridgedPlugin {
             if let controller = self?.bridge?.viewController as? MyViewController {
                 controller.setAppearance(preference, dark: dark)
             }
+            call.resolve()
+        }
+    }
+
+    /// Keeps the screen awake while a score is open.
+    @objc func setKeepScreenOn(_ call: CAPPluginCall) {
+        let enabled = call.getBool("enabled") ?? false
+        DispatchQueue.main.async {
+            UIApplication.shared.isIdleTimerDisabled = enabled
             call.resolve()
         }
     }

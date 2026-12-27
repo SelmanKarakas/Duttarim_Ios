@@ -6,7 +6,7 @@
     },
     {
       "idiom" : "universal",
-      "filename" : "splash-light.png",
+      "filename" : "splash-dark.png",
       "appearances" : [{ "appearance" : "luminosity", "value" : "dark" }]
     }
   ],

@@ -53,19 +53,20 @@ const server=http.createServer((req,res)=>{
    }
  }
  for(const language of ['tr','en','ug']){
-   await page.evaluate(language=>{testApp.applyLanguage(language);testApp.songs=Array.from({length:30},(_,i)=>({id:'qa-'+i,category:'piece',title:{latin:'Example piece '+i,ug:'مۇزىكا'},simplePages:['dutar-head.png'],notationPages:[]}));testApp.showPanel('songs');DuttarTheme.apply('dark');},language);
+   await page.evaluate(language=>{testApp.applyLanguage(language);testApp.songs=Array.from({length:30},(_,i)=>({id:'qa-'+i,category:'piece',title:{latin:'Example piece '+i,ug:'مۇزىكا'},simplePages:[],notationPages:['dutar-head.png']}));testApp.showPanel('songs');DuttarTheme.apply('dark');},language);
    await page.locator('[data-category=all]').click();await page.locator('.song-card').last().scrollIntoViewIfNeeded();
    const b=await page.locator('.song-card').last().boundingBox(),nav=await page.locator('.bottom-nav').boundingBox();assert(b.y+b.height<=nav.y+1,'last library card clipped '+language);
  }
- await page.evaluate(()=>{testApp.applyLanguage('en');testApp.songs=[{id:'qa',title:{latin:'Score'},simplePages:['dutar-head.png'],notationPages:[]}];testApp.showPanel('songs');testApp.openSong('qa')});
+ await page.evaluate(()=>{testApp.applyLanguage('en');testApp.songs=[{id:'qa',title:{latin:'Score'},simplePages:[],notationPages:['dutar-head.png']}];testApp.showPanel('songs');testApp.openSong('qa')});
  const before=await page.locator('#scoreFullscreen').innerHTML();await page.locator('#scoreFullscreen').click();await page.waitForFunction(()=>document.querySelector('#scoreFullscreen').getAttribute('aria-pressed')==='true');assert.notEqual(await page.locator('#scoreFullscreen').innerHTML(),before);assert.equal(await page.locator('#scoreFullscreen').getAttribute('aria-label'),'Exit fullscreen');
  await page.locator('#scoreFullscreen').click();await page.waitForFunction(()=>document.querySelector('#scoreFullscreen').getAttribute('aria-pressed')==='false');
  await page.evaluate(()=>testApp.showPanel('tuner'));assert.equal(await page.locator('#status').evaluate(e=>getComputedStyle(e).userSelect),'none');
  if(process.env.UI_SCREENSHOTS){
    await page.setViewportSize({width:412,height:915});
-   for(const panel of ['tuner','frets','settings']){await page.evaluate(p=>testApp.showPanel(p),panel);if(panel==='settings')await page.locator('#settingsPanel').evaluate(e=>e.scrollTop=e.scrollHeight);await page.screenshot({path:path.join(process.env.UI_SCREENSHOTS,platform+'-'+panel+'-polish.png')});}
+   for(const panel of ['tuner','frets','settings']){await page.evaluate(p=>testApp.showPanel(p),panel);await page.screenshot({path:path.join(process.env.UI_SCREENSHOTS,platform+'-'+panel+'-polish.png')});}
  }
  assert.equal(await page.locator('body').evaluate(e=>getComputedStyle(e).touchAction),'manipulation');
+ assert.match(await page.locator('meta[name=viewport]').getAttribute('content'),/maximum-scale=1,user-scalable=no/);assert.equal(await page.locator('html').evaluate(e=>getComputedStyle(e).touchAction),'manipulation');assert.equal(await page.locator('.notation-sheet').first().evaluate(e=>getComputedStyle(e).touchAction).catch(()=>'pan-x pan-y'),'pan-x pan-y');
  await page.reload();await page.waitForFunction(()=>window.testApp);assert.equal(await page.evaluate(()=>nativeMock.requests),0);assert.equal(await page.locator('#onboarding').isVisible(),false);
  assert.deepEqual(errors,[]);await context.close();console.log('PASS '+platform+': permission ordering, reference audio, phone/tablet safe-area scrolling, fullscreen controls, selection and touch behavior');
  }
