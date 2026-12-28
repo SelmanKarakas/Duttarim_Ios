@@ -22,6 +22,10 @@ for (const source of [
   assert.equal(result.status, 0, `${source}: ${result.stderr || result.stdout}`);
 }
 
+// App Store refuses an app icon with an alpha channel (PNG colour type 6).
+const appIcon = fs.readFileSync(path.join(root, "ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png"));
+assert.equal(appIcon[25], 2, "iOS app icon must be an opaque RGB PNG; run node tools/flatten-icon.cjs");
+
 const tunerPlugin = fs.readFileSync(path.join(root, "ios/App/App/DutarTunerPlugin.swift"), "utf8");
 for (const method of ["checkPermissions", "requestPermissions", "setKeepScreenOn", "getRegion"]) {
   assert.ok(
