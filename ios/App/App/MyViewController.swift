@@ -72,6 +72,8 @@ class MyViewController: CAPBridgeViewController {
         launchImage.clipsToBounds = true
         overlay.addSubview(launchImage)
 
+        // The splash is always light, whatever the phone's theme.
+        overlay.overrideUserInterfaceStyle = .light
         view.addSubview(overlay)
         launchOverlay = overlay
         launchBackground = launchImage
@@ -91,7 +93,7 @@ class MyViewController: CAPBridgeViewController {
             overlay.addSubview(wave)
             launchWaves.append(wave)
         }
-        if let source = UIImage(named: "Splash", in: nil, compatibleWith: traitCollection)?.cgImage {
+        if let source = UIImage(named: "Splash")?.cgImage {
             let k = CGFloat(source.width) / 884
             let rect = CGRect(x: cardRect.minX * k, y: cardRect.minY * k,
                               width: cardRect.width * k, height: cardRect.height * k).integral
@@ -102,11 +104,9 @@ class MyViewController: CAPBridgeViewController {
                 image.clipsToBounds = true
                 image.tag = 401
                 card.addSubview(image)
-                // Soft shadow, sized in layout; darker in dark mode.
-                let dark = traitCollection.userInterfaceStyle == .dark
-                card.layer.shadowColor = dark ? UIColor.black.cgColor
-                    : UIColor(red: 24.0 / 255.0, green: 40.0 / 255.0, blue: 56.0 / 255.0, alpha: 1).cgColor
-                card.layer.shadowOpacity = dark ? 0.42 : 0.13
+                // Soft shadow, sized in layout.
+                card.layer.shadowColor = UIColor(red: 24.0 / 255.0, green: 40.0 / 255.0, blue: 56.0 / 255.0, alpha: 1).cgColor
+                card.layer.shadowOpacity = 0.13
                 overlay.addSubview(card)
                 launchArtwork = card
             }

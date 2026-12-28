@@ -3,11 +3,6 @@
     {
       "idiom" : "universal",
       "filename" : "splash-background.png"
-    },
-    {
-      "idiom" : "universal",
-      "filename" : "splash-background-dark.png",
-      "appearances" : [{ "appearance" : "luminosity", "value" : "dark" }]
     }
   ],
   "info" : {
