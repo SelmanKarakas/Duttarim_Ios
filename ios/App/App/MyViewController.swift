@@ -5,8 +5,10 @@ class MyViewController: CAPBridgeViewController {
     private var launchOverlay: UIView?
     private var launchArtwork: UIView?
     private var launchBackground: UIImageView?
-    /// Turquoise rings that spread out from the card when the app is ready.
+    /// Soft turquoise glows that keep spreading from behind the card.
     private var launchWaves: [UIView] = []
+    /// Card bounds in the 884 x 1780 splash master: its inside edge, no shadow.
+    private let cardRect = CGRect(x: 279, y: 624, width: 327, height: 333)
     private var launchStarted = false
     private var allowsNoteRotation = false
     private var appearancePreference = "system"
@@ -74,20 +76,25 @@ class MyViewController: CAPBridgeViewController {
         launchOverlay = overlay
         launchBackground = launchImage
         let turquoise = UIColor(red: 48.0 / 255.0, green: 196.0 / 255.0, blue: 196.0 / 255.0, alpha: 1)
-        for _ in 0..<2 {
+        for _ in 0..<3 {
             let wave = UIView()
-            wave.backgroundColor = turquoise.withAlphaComponent(0.08)
-            wave.layer.borderColor = turquoise.cgColor
-            wave.layer.borderWidth = 3
-            wave.alpha = 0
+            let glow = CAGradientLayer()
+            glow.type = .radial
+            glow.colors = [turquoise.withAlphaComponent(0.30).cgColor,
+                           turquoise.withAlphaComponent(0.18).cgColor,
+                           turquoise.withAlphaComponent(0).cgColor]
+            glow.locations = [0, 0.5, 1]
+            glow.startPoint = CGPoint(x: 0.5, y: 0.5)
+            glow.endPoint = CGPoint(x: 1, y: 1)
+            wave.layer.addSublayer(glow)
+            wave.layer.opacity = 0
             overlay.addSubview(wave)
             launchWaves.append(wave)
         }
-        if let source = UIImage(named: "Splash")?.cgImage {
-            let rect = CGRect(x: CGFloat(source.width) * 278 / 884,
-                              y: CGFloat(source.height) * 624 / 1780,
-                              width: CGFloat(source.width) * 328 / 884,
-                              height: CGFloat(source.height) * 335 / 1780).integral
+        if let source = UIImage(named: "Splash", in: nil, compatibleWith: traitCollection)?.cgImage {
+            let k = CGFloat(source.width) / 884
+            let rect = CGRect(x: cardRect.minX * k, y: cardRect.minY * k,
+                              width: cardRect.width * k, height: cardRect.height * k).integral
             if let crop = source.cropping(to: rect) {
                 let card = UIView()
                 let image = UIImageView(image: UIImage(cgImage: crop))
@@ -95,10 +102,11 @@ class MyViewController: CAPBridgeViewController {
                 image.clipsToBounds = true
                 image.tag = 401
                 card.addSubview(image)
-                card.layer.shadowColor = UIColor.black.cgColor
-                card.layer.shadowOpacity = 0.13
-                card.layer.shadowRadius = 8
-                card.layer.shadowOffset = CGSize(width: 0, height: 4)
+                // Soft shadow, sized in layout; darker in dark mode.
+                let dark = traitCollection.userInterfaceStyle == .dark
+                card.layer.shadowColor = dark ? UIColor.black.cgColor
+                    : UIColor(red: 24.0 / 255.0, green: 40.0 / 255.0, blue: 56.0 / 255.0, alpha: 1).cgColor
+                card.layer.shadowOpacity = dark ? 0.42 : 0.13
                 overlay.addSubview(card)
                 launchArtwork = card
             }
@@ -111,16 +119,23 @@ class MyViewController: CAPBridgeViewController {
               card.transform == .identity, let source = UIImage(named: "Splash") else { return }
         let scale = max(overlay.bounds.width / source.size.width, overlay.bounds.height / source.size.height)
         let width = source.size.width * scale, height = source.size.height * scale
-        card.frame = CGRect(x: (overlay.bounds.width - width) / 2 + width * 278 / 884,
-                            y: (overlay.bounds.height - height) / 2 + height * 624 / 1780,
-                            width: width * 328 / 884, height: height * 335 / 1780)
+        let unit = width / 884
+        card.frame = CGRect(x: (overlay.bounds.width - width) / 2 + cardRect.minX * unit,
+                            y: (overlay.bounds.height - height) / 2 + cardRect.minY * unit,
+                            width: cardRect.width * unit, height: cardRect.height * unit)
+        let radius = card.bounds.width * 0.20
         if let image = card.viewWithTag(401) {
             image.frame = card.bounds
-            image.layer.cornerRadius = card.bounds.width * 0.20
+            image.layer.cornerRadius = radius
         }
-        for wave in launchWaves where wave.transform == .identity {
-            wave.frame = card.frame
-            wave.layer.cornerRadius = card.bounds.width * 0.20
+        card.layer.shadowPath = UIBezierPath(roundedRect: card.bounds, cornerRadius: radius).cgPath
+        card.layer.shadowRadius = 17 * unit
+        card.layer.shadowOffset = CGSize(width: 0, height: 12 * unit)
+        let size = card.bounds.width * 1.5
+        for wave in launchWaves {
+            wave.bounds = CGRect(x: 0, y: 0, width: size, height: size)
+            wave.center = card.center
+            wave.layer.sublayers?.first?.frame = wave.bounds
         }
     }
 
@@ -130,6 +145,25 @@ class MyViewController: CAPBridgeViewController {
         guard !launchStarted, let overlay = launchOverlay else { return }
         let artwork = launchArtwork ?? overlay
         launchStarted = true
+        if !UIAccessibility.isReduceMotionEnabled {
+            let now = CACurrentMediaTime()
+            for (index, wave) in launchWaves.enumerated() {
+                let opacity = CAKeyframeAnimation(keyPath: "opacity")
+                opacity.values = [0, 1, 0]
+                opacity.keyTimes = [0, 0.18, 1]
+                let scale = CAKeyframeAnimation(keyPath: "transform.scale")
+                scale.values = [0.55, 0.8, 2.1]
+                scale.keyTimes = [0, 0.18, 1]
+                let group = CAAnimationGroup()
+                group.animations = [opacity, scale]
+                group.duration = 2.4
+                group.repeatCount = .infinity
+                group.beginTime = now + Double(index) * 0.8
+                group.fillMode = .backwards
+                group.timingFunction = CAMediaTimingFunction(controlPoints: 0.25, 0.6, 0.35, 1)
+                wave.layer.add(group, forKey: "wave")
+            }
+        }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { [weak self, weak overlay, weak artwork] in
             guard let self, let overlay, let artwork, overlay.superview != nil else { return }
             let finish = {
@@ -143,26 +177,14 @@ class MyViewController: CAPBridgeViewController {
                 UIView.animate(withDuration: 0.18, animations: { overlay.alpha = 0 }, completion: { _ in finish() })
                 return
             }
-            // Sound waves: two soft turquoise rings spread from the card,
-            // the card fades, then the background gives way to the app.
-            for (index, wave) in self.launchWaves.enumerated() {
-                DispatchQueue.main.asyncAfter(deadline: .now() + Double(index) * 0.16) {
-                    wave.alpha = 0.35
-                    UIView.animate(withDuration: 0.76, delay: 0, options: [.curveEaseOut], animations: {
-                        wave.transform = CGAffineTransform(scaleX: 1.9, y: 1.9)
-                        wave.alpha = 0
-                    })
-                }
-            }
-            UIView.animate(withDuration: 0.32, delay: 0.26, options: [.curveEaseIn], animations: {
-                artwork.transform = CGAffineTransform(scaleX: 0.95, y: 0.95)
+            // The waves keep spreading; the card fades, then the whole splash gives way to the app.
+            UIView.animate(withDuration: 0.42, delay: 0, options: [.curveEaseIn], animations: {
+                artwork.transform = CGAffineTransform(scaleX: 0.96, y: 0.96)
                 artwork.alpha = 0
             })
-            UIView.animate(withDuration: 0.26, delay: 0.50, options: [.curveEaseInOut], animations: {
-                self.launchBackground?.alpha = 0
-            }, completion: { _ in
-                UIView.animate(withDuration: 0.16, animations: { overlay.alpha = 0 }, completion: { _ in finish() })
-            })
+            UIView.animate(withDuration: 0.42, delay: 0.38, options: [.curveEaseInOut], animations: {
+                overlay.alpha = 0
+            }, completion: { _ in finish() })
         }
     }
 
