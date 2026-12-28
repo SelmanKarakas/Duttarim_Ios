@@ -23,7 +23,7 @@ for (const source of [
 }
 
 const tunerPlugin = fs.readFileSync(path.join(root, "ios/App/App/DutarTunerPlugin.swift"), "utf8");
-for (const method of ["checkPermissions", "requestPermissions", "setKeepScreenOn"]) {
+for (const method of ["checkPermissions", "requestPermissions", "setKeepScreenOn", "getRegion"]) {
   assert.ok(
     tunerPlugin.includes(`CAPPluginMethod(name: "${method}", returnType: CAPPluginReturnPromise)`),
     `iOS DutarTuner must export ${method} to JavaScript`,

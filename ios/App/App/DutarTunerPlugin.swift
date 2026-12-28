@@ -2,6 +2,7 @@ import Foundation
 import AVFoundation
 import UIKit
 import Capacitor
+import StoreKit
 
 @objc(DutarTunerPlugin)
 public class DutarTunerPlugin: CAPPlugin, CAPBridgedPlugin {
@@ -17,7 +18,8 @@ public class DutarTunerPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "openMicrophoneSettings", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setNoteDetailOrientation", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setAppearance", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "setKeepScreenOn", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "setKeepScreenOn", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "getRegion", returnType: CAPPluginReturnPromise)
     ]
 
     private let audioEngine = AVAudioEngine()
@@ -112,6 +114,25 @@ public class DutarTunerPlugin: CAPPlugin, CAPBridgedPlugin {
                 controller.setAppearance(preference, dark: dark)
             }
             call.resolve()
+        }
+    }
+
+    /// App Store country (ISO alpha-3, e.g. "CHN"), read on the device for
+    /// region-limited songs. Nothing is sent anywhere.
+    @objc func getRegion(_ call: CAPPluginCall) {
+        Task {
+            var code: String? = nil
+            if #available(iOS 15.0, *) {
+                code = await Storefront.current?.countryCode
+            }
+            if code == nil {
+                code = SKPaymentQueue.default().storefront?.countryCode
+            }
+            var result: [String: Any] = [:]
+            if let storefront = code {
+                result["storefront"] = storefront
+            }
+            call.resolve(result)
         }
     }
 
