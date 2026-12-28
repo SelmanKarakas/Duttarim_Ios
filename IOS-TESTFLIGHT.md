@@ -1,6 +1,6 @@
 # Duttarim iOS test sürümü
 
-Bu kaynak paket, Android projesindeki güncel ortak arayüzü ve içerikleri iOS projesine taşır. iOS'a özgü mikrofon, akort, titreşim, görünüm ve ekran yönü köprüleri `ios/App/App` içindedir. iOS uygulama sürümü `1.2` olarak ayarlanmıştır. Paket imzalı IPA içermez.
+Bu kaynak paket, Android projesindeki güncel ortak arayüzü ve içerikleri iOS projesine taşır. iOS'a özgü mikrofon, akort, titreşim, görünüm ve ekran yönü köprüleri `ios/App/App` içindedir. iOS uygulama sürümü `2.0` olarak ayarlanmıştır. Paket imzalı IPA içermez.
 
 ## GitHub'a yükleme
 
