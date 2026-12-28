@@ -42,9 +42,9 @@ class MyViewController: CAPBridgeViewController {
     }
 
     private func updateBackground(_ dark: Bool) {
-        let background = UIColor(red: dark ? 18.0 / 255.0 : 250.0 / 255.0,
-                                 green: dark ? 23.0 / 255.0 : 250.0 / 255.0,
-                                 blue: dark ? 30.0 / 255.0 : 249.0 / 255.0,
+        let background = UIColor(red: dark ? 18.0 / 255.0 : 246.0 / 255.0,
+                                 green: dark ? 23.0 / 255.0 : 247.0 / 255.0,
+                                 blue: dark ? 30.0 / 255.0 : 245.0 / 255.0,
                                  alpha: 1.0)
         view.window?.backgroundColor = background
         view.backgroundColor = background

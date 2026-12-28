@@ -19,7 +19,7 @@
                                 <rect key="frame" x="0.0" y="0.0" width="375" height="667"/>
                             </imageView>
                         </subviews>
-                        <color key="backgroundColor" red="0.980" green="0.980" blue="0.976" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <color key="backgroundColor" red="0.965" green="0.969" blue="0.961" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                         <constraints>
                             <constraint firstItem="J9M-Du-tar" firstAttribute="top" secondItem="snD-IY-ifK" secondAttribute="top" id="1At-iC-onT"/>
                             <constraint firstItem="J9M-Du-tar" firstAttribute="bottom" secondItem="snD-IY-ifK" secondAttribute="bottom" id="2At-iC-onB"/>
