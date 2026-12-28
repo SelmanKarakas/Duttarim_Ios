@@ -5,6 +5,8 @@ class MyViewController: CAPBridgeViewController {
     private var launchOverlay: UIView?
     private var launchArtwork: UIView?
     private var launchBackground: UIImageView?
+    /// Turquoise rings that spread out from the card when the app is ready.
+    private var launchWaves: [UIView] = []
     private var launchStarted = false
     private var allowsNoteRotation = false
     private var appearancePreference = "system"
@@ -38,9 +40,9 @@ class MyViewController: CAPBridgeViewController {
     }
 
     private func updateBackground(_ dark: Bool) {
-        let background = UIColor(red: dark ? 18.0 / 255.0 : 239.0 / 255.0,
-                                 green: dark ? 23.0 / 255.0 : 226.0 / 255.0,
-                                 blue: dark ? 30.0 / 255.0 : 206.0 / 255.0,
+        let background = UIColor(red: dark ? 18.0 / 255.0 : 246.0 / 255.0,
+                                 green: dark ? 23.0 / 255.0 : 247.0 / 255.0,
+                                 blue: dark ? 30.0 / 255.0 : 245.0 / 255.0,
                                  alpha: 1.0)
         view.window?.backgroundColor = background
         view.backgroundColor = background
@@ -71,6 +73,16 @@ class MyViewController: CAPBridgeViewController {
         view.addSubview(overlay)
         launchOverlay = overlay
         launchBackground = launchImage
+        let turquoise = UIColor(red: 48.0 / 255.0, green: 196.0 / 255.0, blue: 196.0 / 255.0, alpha: 1)
+        for _ in 0..<2 {
+            let wave = UIView()
+            wave.backgroundColor = turquoise.withAlphaComponent(0.08)
+            wave.layer.borderColor = turquoise.cgColor
+            wave.layer.borderWidth = 3
+            wave.alpha = 0
+            overlay.addSubview(wave)
+            launchWaves.append(wave)
+        }
         if let source = UIImage(named: "Splash")?.cgImage {
             let rect = CGRect(x: CGFloat(source.width) * 278 / 884,
                               y: CGFloat(source.height) * 624 / 1780,
@@ -106,6 +118,10 @@ class MyViewController: CAPBridgeViewController {
             image.frame = card.bounds
             image.layer.cornerRadius = card.bounds.width * 0.20
         }
+        for wave in launchWaves where wave.transform == .identity {
+            wave.frame = card.frame
+            wave.layer.cornerRadius = card.bounds.width * 0.20
+        }
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -121,23 +137,31 @@ class MyViewController: CAPBridgeViewController {
                 self.launchOverlay = nil
                 self.launchArtwork = nil
                 self.launchBackground = nil
+                self.launchWaves = []
             }
             if UIAccessibility.isReduceMotionEnabled {
                 UIView.animate(withDuration: 0.18, animations: { overlay.alpha = 0 }, completion: { _ in finish() })
                 return
             }
-            UIView.animate(withDuration: 0.18, delay: 0, options: [.curveEaseInOut], animations: {
-                artwork.transform = CGAffineTransform(scaleX: 0.92, y: 0.92)
+            // Sound waves: two soft turquoise rings spread from the card,
+            // the card fades, then the background gives way to the app.
+            for (index, wave) in self.launchWaves.enumerated() {
+                DispatchQueue.main.asyncAfter(deadline: .now() + Double(index) * 0.16) {
+                    wave.alpha = 0.35
+                    UIView.animate(withDuration: 0.76, delay: 0, options: [.curveEaseOut], animations: {
+                        wave.transform = CGAffineTransform(scaleX: 1.9, y: 1.9)
+                        wave.alpha = 0
+                    })
+                }
+            }
+            UIView.animate(withDuration: 0.32, delay: 0.26, options: [.curveEaseIn], animations: {
+                artwork.transform = CGAffineTransform(scaleX: 0.95, y: 0.95)
+                artwork.alpha = 0
+            })
+            UIView.animate(withDuration: 0.26, delay: 0.50, options: [.curveEaseInOut], animations: {
+                self.launchBackground?.alpha = 0
             }, completion: { _ in
-                UIView.animate(withDuration: 0.56, delay: 0, options: [.curveEaseIn], animations: {
-                    artwork.transform = CGAffineTransform(scaleX: 3.4, y: 3.4)
-                })
-                UIView.animate(withDuration: 0.36, delay: 0.20, options: [.curveEaseInOut], animations: {
-                    artwork.alpha = 0
-                })
-                UIView.animate(withDuration: 0.12, delay: 0.44, options: [.curveEaseInOut], animations: {
-                    self.launchBackground?.alpha = 0
-                }, completion: { _ in finish() })
+                UIView.animate(withDuration: 0.16, animations: { overlay.alpha = 0 }, completion: { _ in finish() })
             })
         }
     }
